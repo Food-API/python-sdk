@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "foodapi"
+dynamic = ["version"]
+description = "Official Python client for the Food API: grocery, wholesale and menu prices by region and month, food inflation, markets, nutrition and recipes, in local currency and US dollars."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Food API" }]
+keywords = [
+    "food", "food prices", "food price api", "grocery prices", "wholesale prices", "menu prices", "food inflation",
+    "cost of living", "nutrition", "recipes", "restaurants", "markets", "agriculture", "economics", "api client",
+    "sdk", "asyncio",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Framework :: AsyncIO",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = ["httpx>=0.26,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-asyncio>=0.21", "mypy>=1.8"]
+
+[project.urls]
+Homepage = "https://foodapi.net"
+Documentation = "https://foodapi.net/documentation"
+Source = "https://github.com/Food-API/python-sdk"
+Issues = "https://github.com/Food-API/python-sdk/issues"
+Changelog = "https://github.com/Food-API/python-sdk/blob/main/CHANGELOG.md"
+Support = "https://foodapi.net/support"
+
+[tool.hatch.version]
+path = "src/foodapi/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/foodapi"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/foodapi", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src/foodapi"]
