@@ -168,6 +168,7 @@ class Client(_Base):
         self.places = res.Places[Response](self)
         self.reference = res.Reference[Response](self)
         self.coverage = res.Coverage[Response](self)
+        self.search = res.Search[Response](self)
         self.faq = res.Faq[Response](self)
         self.account = res.Account[Response](self)
 
@@ -242,6 +243,7 @@ class AsyncClient(_Base):
         self.places = res.Places[Awaitable[AsyncResponse]](self)
         self.reference = res.Reference[Awaitable[AsyncResponse]](self)
         self.coverage = res.Coverage[Awaitable[AsyncResponse]](self)
+        self.search = res.Search[Awaitable[AsyncResponse]](self)
         self.faq = res.Faq[Awaitable[AsyncResponse]](self)
         self.account = res.Account[Awaitable[AsyncResponse]](self)
 

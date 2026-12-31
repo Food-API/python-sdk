@@ -14,6 +14,11 @@ with Client() as food:
         rows = list(found.items())
     except APIError as e:
         sys.exit(str(e))
-    print(f"{found['food']['name']}, US dollars a {found['unit']}, {len(rows)} countries, the middle one {found['median_usd']}\n")
+    # A country without an exchange rate for its month has its own currency only, and no place in the order.
+    ranked = [r for r in rows if r["per_unit"]["usd"] is not None]
+    print(f"{found['food']['name']}, US dollars a {found['unit']}, {len(ranked)} countries, the middle one {found['median_usd']}\n")
+    for n, r in enumerate(ranked, 1):
+        print(f"{n:>4}  {r['name']:<32} {r['per_unit']['usd']:>8.2f}  {r['month']}  {r['kind']}")
     for r in rows:
-        print(f"{r['rank']:>4}  {r['name']:<32} {r['per_unit']['usd']:>8.2f}  {r['month']}  {r['kind']}")
+        if r["per_unit"]["usd"] is None:
+            print(f"      {r['name']:<32} {r['per_unit']['local']} {r['per_unit']['currency']}, no rate in dollars")

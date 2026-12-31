@@ -30,34 +30,35 @@ class Prices(_Resource[R]):
     """What food costs, by month, in local currency and US dollars."""
 
     def list(self, country: str, *, item: Optional[str] = None, food: Optional[str] = None,
-             group: Optional[str] = None, region: Optional[str] = None, city: Optional[str] = None,
-             kind: Optional[str] = None, month: Optional[str] = None, from_month: Optional[str] = None,
-             to_month: Optional[str] = None, min_places: Optional[int] = None, currency: Optional[str] = None,
-             lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
+             group: Optional[str] = None, city: Optional[str] = None, kind: Optional[str] = None,
+             month: Optional[str] = None, from_month: Optional[str] = None, to_month: Optional[str] = None,
+             min_places: Optional[int] = None, currency: Optional[str] = None, lang: Optional[str] = None,
+             sort: Optional[str] = None, grade: Optional[str] = None, limit: Optional[int] = None,
              cursor: Optional[str] = None) -> R:
-        """``GET /v1/prices``: prices in a country, by item, food, region, kind and month. Plan: Free."""
-        return self._get("/v1/prices", country=country, item=item, food=food, group=group, region=region, city=city,
-                         kind=kind, month=month, from_month=from_month, to_month=to_month, min_places=min_places,
-                         currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
+        """``GET /v1/prices``: prices in a country, by item, food, city, kind and month. Plan: Free."""
+        return self._get("/v1/prices", country=country, item=item, food=food, group=group, city=city, kind=kind,
+                         month=month, from_month=from_month, to_month=to_month, min_places=min_places,
+                         currency=currency, lang=lang, sort=sort, grade=grade, limit=limit, cursor=cursor)
 
-    def latest(self, country: Optional[str] = None, *, region: Optional[str] = None, city: Optional[str] = None,
-               item: Optional[str] = None, food: Optional[str] = None, group: Optional[str] = None,
-               kind: Optional[str] = None, max_age: Optional[int] = None, min_places: Optional[int] = None,
-               currency: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+    def latest(self, country: Optional[str] = None, *, city: Optional[str] = None, item: Optional[str] = None,
+               food: Optional[str] = None, group: Optional[str] = None, kind: Optional[str] = None,
+               max_age: Optional[int] = None, min_places: Optional[int] = None, currency: Optional[str] = None,
+               lang: Optional[str] = None, sort: Optional[str] = None, grade: Optional[str] = None,
                limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/latest``: the newest price of each item in a country. Plan: Free."""
-        return self._get("/v1/prices/latest", country=country, region=region, city=city, item=item, food=food,
-                         group=group, kind=kind, max_age=max_age, min_places=min_places, currency=currency, lang=lang,
-                         sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/prices/latest", country=country, city=city, item=item, food=food, group=group,
+                         kind=kind, max_age=max_age, min_places=min_places, currency=currency, lang=lang, sort=sort,
+                         grade=grade, limit=limit, cursor=cursor)
 
     def series(self, item: str, country: Optional[str] = None, *, region: Optional[str] = None,
                from_month: Optional[str] = None, to_month: Optional[str] = None, kind: Optional[str] = None,
-               currency: Optional[str] = None, lang: Optional[str] = None, limit: Optional[int] = None,
-               cursor: Optional[str] = None) -> R:
+               currency: Optional[str] = None, lang: Optional[str] = None, grade: Optional[str] = None,
+               restate: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/{item}/series``: one item month by month, as far back as it is held. Plan:
         Free."""
         return self._get("/v1/prices/{item}/series", item=item, country=country, region=region, from_month=from_month,
-                         to_month=to_month, kind=kind, currency=currency, lang=lang, limit=limit, cursor=cursor)
+                         to_month=to_month, kind=kind, currency=currency, lang=lang, grade=grade, restate=restate,
+                         limit=limit, cursor=cursor)
 
     def countries(self, item: str, *, month: Optional[str] = None, kind: Optional[str] = None,
                   continent: Optional[str] = None, countries: Optional[Union[str, Sequence[str]]] = None,
@@ -81,62 +82,70 @@ class Prices(_Resource[R]):
                          min_places=min_places, lang=lang, limit=limit, cursor=cursor)
 
     def regions(self, item: str, country: str, *, month: Optional[str] = None, kind: Optional[str] = None,
-                empty: Optional[bool] = None, min_places: Optional[int] = None, currency: Optional[str] = None,
-                lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-                cursor: Optional[str] = None) -> R:
+                empty: Optional[bool] = None, min_places: Optional[int] = None, lang: Optional[str] = None,
+                sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/{item}/regions``: one item in every region of a country. Plan: Free."""
         return self._get("/v1/prices/{item}/regions", item=item, country=country, month=month, kind=kind, empty=empty,
-                         min_places=min_places, currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
+                         min_places=min_places, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
-    def food(self, food: str, country: str, *, region: Optional[str] = None, month: Optional[str] = None,
-             kind: Optional[str] = None, form: Optional[str] = None, min_places: Optional[int] = None,
-             currency: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def food(self, food: str, country: str, *, month: Optional[str] = None, kind: Optional[str] = None,
+             min_places: Optional[int] = None, currency: Optional[str] = None, lang: Optional[str] = None,
+             sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/food/{food}``: every form and pack of one food in a country. Plan: Free."""
-        return self._get("/v1/prices/food/{food}", food=food, country=country, region=region, month=month, kind=kind,
-                         form=form, min_places=min_places, currency=currency, lang=lang, sort=sort, limit=limit,
-                         cursor=cursor)
+        return self._get("/v1/prices/food/{food}", food=food, country=country, month=month, kind=kind,
+                         min_places=min_places, currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
     def food_countries(self, food: str, *, month: Optional[str] = None, kind: Optional[str] = None,
                        form: Optional[str] = None, countries: Optional[Union[str, Sequence[str]]] = None,
                        continent: Optional[str] = None, carry: Optional[int] = None, min_places: Optional[int] = None,
                        currency: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-                       limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+                       size_min: Optional[float] = None, size_max: Optional[float] = None,
+                       brand: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/food/{food}/countries``: one food per kilo in every country, whatever its packs.
         Plan: Free."""
         return self._get("/v1/prices/food/{food}/countries", food=food, month=month, kind=kind, form=form,
                          countries=countries, continent=continent, carry=carry, min_places=min_places,
-                         currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
+                         currency=currency, lang=lang, sort=sort, size_min=size_min, size_max=size_max, brand=brand,
+                         limit=limit, cursor=cursor)
+
+    def food_countries_series(self, food: str, *, from_month: Optional[str] = None, to_month: Optional[str] = None,
+                              countries: Optional[Union[str, Sequence[str]]] = None, continent: Optional[str] = None,
+                              kind: Optional[str] = None, form: Optional[str] = None, min_places: Optional[int] = None,
+                              currency: Optional[str] = None, lang: Optional[str] = None, limit: Optional[int] = None,
+                              cursor: Optional[str] = None) -> R:
+        """``GET /v1/prices/food/{food}/countries/series``: one food per kilo month by month in every country.
+        A page counts months, so a country can go on in the next page. Plan: Free."""
+        return self._get("/v1/prices/food/{food}/countries/series", food=food, from_month=from_month,
+                         to_month=to_month, countries=countries, continent=continent, kind=kind, form=form,
+                         min_places=min_places, currency=currency, lang=lang, limit=limit, cursor=cursor)
 
     def per_kg(self, country: str, *, region: Optional[str] = None, group: Optional[str] = None,
                foods: Optional[Union[str, Sequence[str]]] = None, items: Optional[Union[str, Sequence[str]]] = None,
                unit: Optional[str] = None, per: Optional[str] = None, month: Optional[str] = None,
                kind: Optional[str] = None, by: Optional[str] = None, currency: Optional[str] = None,
-               lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-               cursor: Optional[str] = None) -> R:
+               lang: Optional[str] = None, sort: Optional[str] = None, cities: Union[str, Sequence[str], None] = None,
+               limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/per-kg``: foods per kilo or litre, so packs of any size compare. Plan: Free."""
         return self._get("/v1/prices/per-kg", country=country, region=region, group=group, foods=foods, items=items,
                          unit=unit, per=per, month=month, kind=kind, by=by, currency=currency, lang=lang, sort=sort,
-                         limit=limit, cursor=cursor)
+                         cities=cities, limit=limit, cursor=cursor)
 
-    def changes(self, country: Optional[str] = None, *, region: Optional[str] = None, group: Optional[str] = None,
-                month: Optional[str] = None, over: Optional[str] = None, direction: Optional[str] = None,
-                min_change: Optional[float] = None, min_places: Optional[int] = None, kind: Optional[str] = None,
-                level: Optional[str] = None, currency: Optional[str] = None, lang: Optional[str] = None,
+    def changes(self, country: Optional[str] = None, *, group: Optional[str] = None, month: Optional[str] = None,
+                over: Optional[str] = None, direction: Optional[str] = None, min_change: Optional[float] = None,
+                min_places: Optional[int] = None, kind: Optional[str] = None, lang: Optional[str] = None,
                 limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/changes``: the biggest moves since the month before. Plan: Free."""
-        return self._get("/v1/prices/changes", country=country, region=region, group=group, month=month, over=over,
-                         direction=direction, min_change=min_change, min_places=min_places, kind=kind, level=level,
-                         currency=currency, lang=lang, limit=limit, cursor=cursor)
+        return self._get("/v1/prices/changes", country=country, group=group, month=month, over=over,
+                         direction=direction, min_change=min_change, min_places=min_places, kind=kind, lang=lang,
+                         limit=limit, cursor=cursor)
 
-    def new(self, country: Optional[str] = None, *, region: Optional[str] = None, group: Optional[str] = None,
-            month: Optional[str] = None, reason: Optional[str] = None, kind: Optional[str] = None,
-            min_places: Optional[int] = None, currency: Optional[str] = None, lang: Optional[str] = None,
-            sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def new(self, country: Optional[str] = None, *, group: Optional[str] = None, month: Optional[str] = None,
+            reason: Optional[str] = None, kind: Optional[str] = None, min_places: Optional[int] = None,
+            currency: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+            limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/prices/new``: items, places and kinds seen for the first time this month. Plan: Free."""
-        return self._get("/v1/prices/new", country=country, region=region, group=group, month=month, reason=reason,
-                         kind=kind, min_places=min_places, currency=currency, lang=lang, sort=sort, limit=limit,
-                         cursor=cursor)
+        return self._get("/v1/prices/new", country=country, group=group, month=month, reason=reason, kind=kind,
+                         min_places=min_places, currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
     def revisions(self, country: Optional[str] = None, *, item: Optional[str] = None, month: Optional[str] = None,
                   kind: Optional[str] = None, revised_from: Optional[str] = None, revised_to: Optional[str] = None,
@@ -182,6 +191,14 @@ class Inflation(_Resource[R]):
         pass."""
         return self._get("/v1/inflation/{country}/drivers", country=country, month=month)
 
+    def foods(self, country: str, *, from_month: Optional[str] = None, to_month: Optional[str] = None,
+              group: Optional[str] = None, food: Optional[str] = None, limit: Optional[int] = None,
+              cursor: Optional[str] = None) -> R:
+        """``GET /v1/inflation/{country}/foods``: the part every food has in a country's figure, month by
+        month. Plan: Paid plans."""
+        return self._get("/v1/inflation/{country}/foods", country=country, from_month=from_month, to_month=to_month,
+                         group=group, food=food, limit=limit, cursor=cursor)
+
     def compare(self, country: str, *, from_month: Optional[str] = None, to_month: Optional[str] = None,
                 limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/inflation/{country}/compare``: the measured figure beside the official one, month by
@@ -197,10 +214,10 @@ class Inflation(_Resource[R]):
 
     def regions(self, country: str, *, month: Optional[str] = None, region: Optional[str] = None,
                 from_month: Optional[str] = None, to_month: Optional[str] = None, sort: Optional[str] = None,
-                limit: Optional[int] = None) -> R:
+                group: Optional[str] = None, cursor: Optional[str] = None, limit: Optional[int] = None) -> R:
         """``GET /v1/inflation/{country}/regions``: each region of a country. Plan: Country pass."""
         return self._get("/v1/inflation/{country}/regions", country=country, month=month, region=region,
-                         from_month=from_month, to_month=to_month, sort=sort, limit=limit)
+                         from_month=from_month, to_month=to_month, sort=sort, group=group, cursor=cursor, limit=limit)
 
 
 class Foods(_Resource[R]):
@@ -213,25 +230,25 @@ class Foods(_Resource[R]):
         return self._get("/v1/foods", q=q, group=group, country=country, kind=kind, lang=lang, sort=sort, limit=limit,
                          cursor=cursor)
 
-    def get(self, food: str, *, lang: Optional[str] = None,
-            countries: Optional[Union[str, Sequence[str]]] = None) -> R:
+    def get(self, food: str, *, lang: Optional[str] = None, countries: Optional[Union[str, Sequence[str]]] = None,
+            kind: Optional[str] = None, from_month: Optional[str] = None, to_month: Optional[str] = None) -> R:
         """``GET /v1/foods/{food}``: one food: its names, forms and where it is priced. Plan: Free."""
-        return self._get("/v1/foods/{food}", food=food, lang=lang, countries=countries)
+        return self._get("/v1/foods/{food}", food=food, lang=lang, countries=countries, kind=kind,
+                         from_month=from_month, to_month=to_month)
 
     def nutrition(self, food: str, *, form: Optional[str] = None, state: Optional[str] = None,
-                  set: Optional[str] = None, per: Optional[str] = None, lang: Optional[str] = None) -> R:
+                  per: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/foods/{food}/nutrition``: what is in 100 g of a food. Plan: Free."""
-        return self._get("/v1/foods/{food}/nutrition", food=food, form=form, state=state, set=set, per=per, lang=lang)
+        return self._get("/v1/foods/{food}/nutrition", food=food, form=form, state=state, per=per, lang=lang)
 
-    def portions(self, food: str, *, form: Optional[str] = None, state: Optional[str] = None,
-                 system: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def portions(self, food: str, *, form: Optional[str] = None, system: Optional[str] = None,
+                 lang: Optional[str] = None) -> R:
         """``GET /v1/foods/{food}/portions``: what a cup, a spoon or a slice weighs. Plan: Free."""
-        return self._get("/v1/foods/{food}/portions", food=food, form=form, state=state, system=system, lang=lang)
+        return self._get("/v1/foods/{food}/portions", food=food, form=form, system=system, lang=lang)
 
-    def groups(self, *, parent: Optional[str] = None, country: Optional[str] = None, flat: Optional[bool] = None,
-               lang: Optional[str] = None) -> R:
+    def groups(self, *, lang: Optional[str] = None) -> R:
         """``GET /v1/groups``: the food groups and their subgroups. Plan: Free."""
-        return self._get("/v1/groups", parent=parent, country=country, flat=flat, lang=lang)
+        return self._get("/v1/groups", lang=lang)
 
     def allergens(self, *, allergen: Optional[str] = None, group: Optional[str] = None, lang: Optional[str] = None,
                   limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
@@ -254,19 +271,27 @@ class Ingredients(_Resource[R]):
         Free."""
         return self._get("/v1/ingredients/{id}", id=ingredient, country=country, lang=lang)
 
-    def substitutes(self, ingredient: str, *, place: Optional[str] = None, use: Optional[str] = None,  # noqa: A002
-                    diet: Optional[str] = None, allergen: Optional[str] = None, month: Optional[str] = None,
-                    lang: Optional[str] = None) -> R:
+    def substitutes(self, ingredient: str, *, place: Optional[str] = None, use: Optional[str] = None,
+                    diet: Optional[str] = None, allergen: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/ingredients/{id}/substitutes``: what to use instead, how much of it, and what it costs.
         Plan: Kitchen."""
         return self._get("/v1/ingredients/{id}/substitutes", id=ingredient, place=place, use=use, diet=diet,
-                         allergen=allergen, month=month, lang=lang)
+                         allergen=allergen, lang=lang)
 
     def seasons(self, ingredient: str, country: str, *, region: Optional[str] = None, kind: Optional[str] = None,
                 years: Optional[int] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/ingredients/{id}/seasons``: the months in which it is cheapest. Plan: Free."""
         return self._get("/v1/ingredients/{id}/seasons", id=ingredient, country=country, region=region, kind=kind,
                          years=years, lang=lang)
+
+    def seasons_countries(self, ingredient: str, *, countries: Optional[Union[str, Sequence[str]]] = None,
+                          continent: Optional[str] = None, kind: Optional[str] = None, years: Optional[int] = None,
+                          lang: Optional[str] = None, limit: Optional[int] = None,
+                          cursor: Optional[str] = None) -> R:
+        """``GET /v1/ingredients/{id}/seasons/countries``: its cheapest and dearest months in every country.
+        Plan: Free."""
+        return self._get("/v1/ingredients/{id}/seasons/countries", id=ingredient, countries=countries,
+                         continent=continent, kind=kind, years=years, lang=lang, limit=limit, cursor=cursor)
 
 
 class Items(_Resource[R]):
@@ -294,11 +319,11 @@ class Items(_Resource[R]):
                          cursor=cursor)
 
     def brands(self, q: Optional[str] = None, *, country: Optional[str] = None, group: Optional[str] = None,
-               food: Optional[str] = None, min_items: Optional[int] = None, lang: Optional[str] = None,
-               sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+               min_items: Optional[int] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+               limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/brands``: brands on the shelves. Plan: Free."""
-        return self._get("/v1/brands", q=q, country=country, group=group, food=food, min_items=min_items, lang=lang,
-                         sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/brands", q=q, country=country, group=group, min_items=min_items, lang=lang, sort=sort,
+                         limit=limit, cursor=cursor)
 
     def brand(self, brand: str, *, country: Optional[str] = None, month: Optional[str] = None,
               products: Optional[int] = None, lang: Optional[str] = None) -> R:
@@ -336,37 +361,35 @@ class Wholesale(_Resource[R]):
 
     def prices(self, country: str, *, item: Optional[str] = None, food: Optional[str] = None,
                region: Optional[str] = None, month: Optional[str] = None, currency: Optional[str] = None,
-               lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-               cursor: Optional[str] = None) -> R:
+               lang: Optional[str] = None, sort: Optional[str] = None, every: Optional[str] = None,
+               date: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/wholesale``: wholesale prices of an item across the markets of a country. Plan: Free."""
         return self._get("/v1/wholesale", country=country, item=item, food=food, region=region, month=month,
-                         currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
+                         currency=currency, lang=lang, sort=sort, every=every, date=date, limit=limit, cursor=cursor)
 
-    def list(self, country: Optional[str] = None, *, region: Optional[str] = None, group: Optional[str] = None,
-             delivers: Optional[bool] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def list(self, country: Optional[str] = None, *, region: Optional[str] = None, lang: Optional[str] = None,
+             sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/wholesalers``: cash and carry chains. Plan: Free."""
-        return self._get("/v1/wholesalers", country=country, region=region, group=group, delivers=delivers, lang=lang,
-                         sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/wholesalers", country=country, region=region, lang=lang, sort=sort, limit=limit,
+                         cursor=cursor)
 
-    def get(self, wholesaler: str, country: str, *, region: Optional[str] = None, month: Optional[str] = None,
-            group: Optional[str] = None, food: Optional[str] = None, currency: Optional[str] = None,
-            lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-            cursor: Optional[str] = None) -> R:
+    def get(self, wholesaler: str, country: str, *, month: Optional[str] = None, group: Optional[str] = None,
+            food: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+            limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/wholesalers/{id}``: one wholesaler's prices, beside the shelf price. Plan: Free."""
-        return self._get("/v1/wholesalers/{id}", id=wholesaler, country=country, region=region, month=month,
-                         group=group, food=food, currency=currency, lang=lang, sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/wholesalers/{id}", id=wholesaler, country=country, month=month, group=group, food=food,
+                         lang=lang, sort=sort, limit=limit, cursor=cursor)
 
 
 class Grocers(_Resource[R]):
     """Supermarkets and online grocers."""
 
-    def list(self, country: Optional[str] = None, *, type: Optional[str] = None, group: Optional[str] = None,
-             min_items: Optional[int] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def list(self, country: Optional[str] = None, *, group: Optional[str] = None, min_items: Optional[int] = None,
+             lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
+             cursor: Optional[str] = None) -> R:
         """``GET /v1/grocers``: the grocers of a country. Plan: Free."""
-        return self._get("/v1/grocers", country=country, type=type, group=group, min_items=min_items, lang=lang,
-                         sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/grocers", country=country, group=group, min_items=min_items, lang=lang, sort=sort,
+                         limit=limit, cursor=cursor)
 
     def get(self, grocer: str, *, country: Optional[str] = None, month: Optional[str] = None,
             regions: Optional[bool] = None, lang: Optional[str] = None) -> R:
@@ -386,13 +409,11 @@ class Grocers(_Resource[R]):
 
     def promotions(self, country: str, *, grocer: Optional[str] = None, group: Optional[str] = None,  # noqa: A002
                    food: Optional[str] = None, brand: Optional[str] = None, type: Optional[str] = None,
-                   min_cut: Optional[float] = None, month: Optional[str] = None, currency: Optional[str] = None,
-                   lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-                   cursor: Optional[str] = None) -> R:
+                   min_cut: Optional[float] = None, month: Optional[str] = None, lang: Optional[str] = None,
+                   sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/promotions``: what is on promotion, and how deep the cut is. Plan: Data desk."""
         return self._get("/v1/promotions", country=country, grocer=grocer, group=group, food=food, brand=brand,
-                         type=type, min_cut=min_cut, month=month, currency=currency, lang=lang, sort=sort,
-                         limit=limit, cursor=cursor)
+                         type=type, min_cut=min_cut, month=month, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
 
 class Chains(_Resource[R]):
@@ -433,81 +454,75 @@ class Restaurants(_Resource[R]):
     def list(self, country: str, city: Optional[str] = None, *, region: Optional[str] = None,  # noqa: A002
              cuisine: Optional[str] = None, type: Optional[str] = None, chain: Optional[str] = None,
              level: Optional[str] = None, menu: Optional[bool] = None, near: Optional[str] = None,
-             within: Optional[float] = None, lang: Optional[str] = None, limit: Optional[int] = None,
-             cursor: Optional[str] = None) -> R:
+             lang: Optional[str] = None, q: Optional[str] = None, sort: Optional[str] = None,
+             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/restaurants``: restaurants by city, cuisine, type or price level. Plan: Free."""
         return self._get("/v1/restaurants", country=country, city=city, region=region, cuisine=cuisine, type=type,
-                         chain=chain, level=level, menu=menu, near=near, within=within, lang=lang, limit=limit,
+                         chain=chain, level=level, menu=menu, near=near, lang=lang, q=q, sort=sort, limit=limit,
                          cursor=cursor)
 
-    def get(self, restaurant: str, *, month: Optional[str] = None, lang: Optional[str] = None) -> R:  # noqa: A002
+    def get(self, restaurant: str, *, lang: Optional[str] = None) -> R:
         """``GET /v1/restaurants/{id}``: one restaurant. Plan: Free."""
-        return self._get("/v1/restaurants/{id}", id=restaurant, month=month, lang=lang)
+        return self._get("/v1/restaurants/{id}", id=restaurant, lang=lang)
 
-    def menu(self, restaurant: str, *, month: Optional[str] = None, section: Optional[str] = None,  # noqa: A002
-             channel: Optional[str] = None, currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def menu(self, restaurant: str, *, month: Optional[str] = None, channel: Optional[str] = None,
+             currency: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/restaurants/{id}/menu``: a restaurant's menu with prices. Plan: Free."""
-        return self._get("/v1/restaurants/{id}/menu", id=restaurant, month=month, section=section, channel=channel,
-                         currency=currency, lang=lang)
+        return self._get("/v1/restaurants/{id}/menu", id=restaurant, month=month, channel=channel, currency=currency,
+                         lang=lang)
 
-    def cuisines(self, country: Optional[str] = None, *, city: Optional[str] = None, region: Optional[str] = None,
-                 parent: Optional[str] = None, month: Optional[str] = None, lang: Optional[str] = None,
+    def cuisines(self, country: Optional[str] = None, *, city: Optional[str] = None, lang: Optional[str] = None,
                  sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/cuisines``: the cuisines of a country or city, and how many places serve them. Plan:
         Free."""
-        return self._get("/v1/cuisines", country=country, city=city, region=region, parent=parent, month=month,
-                         lang=lang, sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/cuisines", country=country, city=city, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
 
 class Dishes(_Resource[R]):
     """Dishes and what they cost to eat out."""
 
     def list(self, q: Optional[str] = None, *, cuisine: Optional[str] = None, course: Optional[str] = None,
-             country: Optional[str] = None, city: Optional[str] = None, diet: Optional[str] = None,
-             lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-             cursor: Optional[str] = None) -> R:
+             diet: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/dishes``: dishes by name, cuisine or course. Plan: Free."""
-        return self._get("/v1/dishes", q=q, cuisine=cuisine, course=course, country=country, city=city, diet=diet,
-                         lang=lang, sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/dishes", q=q, cuisine=cuisine, course=course, diet=diet, lang=lang, sort=sort,
+                         limit=limit, cursor=cursor)
 
-    def get(self, dish: str, *, country: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def get(self, dish: str, *, lang: Optional[str] = None) -> R:
         """``GET /v1/dishes/{dish}``: one dish and what goes into it. Plan: Free."""
-        return self._get("/v1/dishes/{dish}", dish=dish, country=country, lang=lang)
+        return self._get("/v1/dishes/{dish}", dish=dish, lang=lang)
 
-    def prices(self, dish: str, country: Optional[str] = None, *, city: Optional[str] = None,
-               month: Optional[str] = None, channel: Optional[str] = None, min_menus: Optional[int] = None,
-               currency: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-               limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def prices(self, dish: str, country: Optional[str] = None, *, month: Optional[str] = None,
+               channel: Optional[str] = None, min_menus: Optional[int] = None, lang: Optional[str] = None,
+               sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/dishes/{dish}/prices``: what a dish costs on the menu, city by city. Plan: Free."""
-        return self._get("/v1/dishes/{dish}/prices", dish=dish, country=country, city=city, month=month,
-                         channel=channel, min_menus=min_menus, currency=currency, lang=lang, sort=sort, limit=limit,
-                         cursor=cursor)
+        return self._get("/v1/dishes/{dish}/prices", dish=dish, country=country, month=month, channel=channel,
+                         min_menus=min_menus, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
 
 class Delivery(_Resource[R]):
     """Delivery platforms."""
 
     def list(self, country: Optional[str] = None, *, city: Optional[str] = None, type: Optional[str] = None,
-             month: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+             lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
+             cursor: Optional[str] = None) -> R:
         """``GET /v1/delivery``: the platforms of a country. Plan: Free."""
-        return self._get("/v1/delivery", country=country, city=city, type=type, month=month, lang=lang, sort=sort,
-                         limit=limit, cursor=cursor)
+        return self._get("/v1/delivery", country=country, city=city, type=type, lang=lang, sort=sort, limit=limit,
+                         cursor=cursor)
 
-    def coverage(self, platform: str, country: str, *, region: Optional[str] = None, month: Optional[str] = None,
-                 left: Optional[bool] = None, lang: Optional[str] = None, sort: Optional[str] = None,
-                 limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def coverage(self, platform: str, country: str, *, region: Optional[str] = None, left: Optional[bool] = None,
+                 lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
+                 cursor: Optional[str] = None) -> R:
         """``GET /v1/delivery/{platform}/coverage``: the cities a platform serves. Plan: Free."""
         return self._get("/v1/delivery/{platform}/coverage", platform=platform, country=country, region=region,
-                         month=month, left=left, lang=lang, sort=sort, limit=limit, cursor=cursor)
+                         left=left, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
-    def fees(self, platform: str, country: str, *, city: Optional[str] = None, month: Optional[str] = None,
-             order: Optional[float] = None, km: Optional[float] = None, currency: Optional[str] = None,
-             lang: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def fees(self, platform: str, country: str, *, city: Optional[str] = None, lang: Optional[str] = None,
+             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/delivery/{platform}/fees``: what a platform charges for delivery and service. Plan:
         Free."""
-        return self._get("/v1/delivery/{platform}/fees", platform=platform, country=country, city=city, month=month,
-                         order=order, km=km, currency=currency, lang=lang, limit=limit, cursor=cursor)
+        return self._get("/v1/delivery/{platform}/fees", platform=platform, country=country, city=city, lang=lang,
+                         limit=limit, cursor=cursor)
 
 
 class Recipes(_Resource[R]):
@@ -560,37 +575,32 @@ class Baskets(_Resource[R]):
                          currency=currency, lang=lang)
 
     def cost(self, basket: str, place: str, *, month: Optional[str] = None, from_month: Optional[str] = None,
-             to_month: Optional[str] = None, kind: Optional[str] = None, currency: Optional[str] = None,
-             lang: Optional[str] = None) -> R:
+             to_month: Optional[str] = None, currency: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/baskets/{id}/cost/{place}``: one basket in a place, line by line. Plan: Free."""
         return self._get("/v1/baskets/{id}/cost/{place}", id=basket, place=place, month=month, from_month=from_month,
-                         to_month=to_month, kind=kind, currency=currency, lang=lang)
+                         to_month=to_month, currency=currency, lang=lang)
 
 
 class Analysis(_Resource[R]):
     """Questions asked of the prices."""
 
     def forecast(self, item: str, country: str, *, region: Optional[str] = None, kind: Optional[str] = None,
-                 range: Optional[int] = None, currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+                 range: Optional[int] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/forecast/{item}``: a price in the next months, with its range. Plan: See the
         plans."""
         return self._get("/v1/analysis/forecast/{item}", item=item, country=country, region=region, kind=kind,
-                         range=range, currency=currency, lang=lang)
+                         range=range, lang=lang)
 
-    def affordability(self, country: str, *, region: Optional[str] = None, basket: Optional[str] = None,
-                      month: Optional[str] = None, from_month: Optional[str] = None, to_month: Optional[str] = None,
-                      lang: Optional[str] = None) -> R:
+    def affordability(self, country: str, *, basket: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/affordability/{country}``: what a basket takes of a wage. Plan: See the
         plans."""
-        return self._get("/v1/analysis/affordability/{country}", country=country, region=region, basket=basket,
-                         month=month, from_month=from_month, to_month=to_month, lang=lang)
+        return self._get("/v1/analysis/affordability/{country}", country=country, basket=basket, lang=lang)
 
     def markup(self, item: str, country: str, *, regions: Optional[bool] = None, month: Optional[str] = None,
-               from_month: Optional[str] = None, to_month: Optional[str] = None, currency: Optional[str] = None,
-               lang: Optional[str] = None) -> R:
+               from_month: Optional[str] = None, to_month: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/markup/{item}``: from the wholesale price to the shelf. Plan: See the plans."""
         return self._get("/v1/analysis/markup/{item}", item=item, country=country, regions=regions, month=month,
-                         from_month=from_month, to_month=to_month, currency=currency, lang=lang)
+                         from_month=from_month, to_month=to_month, lang=lang)
 
     def shrinkflation(self, country: str, *, group: Optional[str] = None, brand: Optional[str] = None,
                       grocer: Optional[str] = None, from_month: Optional[str] = None, to_month: Optional[str] = None,
@@ -603,12 +613,11 @@ class Analysis(_Resource[R]):
                          limit=limit, cursor=cursor)
 
     def menu_margin(self, dish: str, place: str, *, price: Optional[float] = None, recipe: Optional[str] = None,
-                    kind: Optional[str] = None, channel: Optional[str] = None, month: Optional[str] = None,
-                    currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+                    month: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/menu-margin/{dish}/{place}``: what a dish earns at its menu price. Plan: See the
         plans."""
         return self._get("/v1/analysis/menu-margin/{dish}/{place}", dish=dish, place=place, price=price,
-                         recipe=recipe, kind=kind, channel=channel, month=month, currency=currency, lang=lang)
+                         recipe=recipe, month=month, lang=lang)
 
     def site_score(self, city: str, *, cuisine: Optional[str] = None, type: Optional[str] = None,  # noqa: A002
                    level: Optional[int] = None, compare: Optional[int] = None, weights: Optional[str] = None,
@@ -619,12 +628,11 @@ class Analysis(_Resource[R]):
                          compare=compare, weights=weights, month=month, lang=lang)
 
     def nutrition_cost(self, place: str, *, measure: Optional[str] = None, group: Optional[str] = None,
-                       month: Optional[str] = None, kind: Optional[str] = None, currency: Optional[str] = None,
                        lang: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/analysis/nutrition-cost/{place}``: what 1,000 kcal cost, food by food. Plan: See the
         plans."""
-        return self._get("/v1/analysis/nutrition-cost/{place}", place=place, measure=measure, group=group,
-                         month=month, kind=kind, currency=currency, lang=lang, limit=limit, cursor=cursor)
+        return self._get("/v1/analysis/nutrition-cost/{place}", place=place, measure=measure, group=group, lang=lang,
+                         limit=limit, cursor=cursor)
 
     def confidence(self, country: str, *, kind: Optional[str] = None, month: Optional[str] = None,
                    lang: Optional[str] = None) -> R:
@@ -632,27 +640,24 @@ class Analysis(_Resource[R]):
         the plans."""
         return self._get("/v1/analysis/confidence/{country}", country=country, kind=kind, month=month, lang=lang)
 
-    def dish_cost(self, dish: str, place: str, *, compare: Optional[str] = None, kind: Optional[str] = None,
-                  month: Optional[str] = None, currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def dish_cost(self, dish: str, place: str, *, compare: Optional[str] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/dish-cost/{dish}/{place}``: what the ingredients of a dish cost in a city. Plan:
         See the plans."""
-        return self._get("/v1/analysis/dish-cost/{dish}/{place}", dish=dish, place=place, compare=compare, kind=kind,
-                         month=month, currency=currency, lang=lang)
+        return self._get("/v1/analysis/dish-cost/{dish}/{place}", dish=dish, place=place, compare=compare, lang=lang)
 
-    def movers(self, country: Optional[str] = None, *, region: Optional[str] = None, group: Optional[str] = None,
-               month: Optional[str] = None, rank: Optional[str] = None, kind: Optional[str] = None,
-               top: Optional[int] = None, lang: Optional[str] = None) -> R:
+    def movers(self, country: Optional[str] = None, *, group: Optional[str] = None, month: Optional[str] = None,
+               rank: Optional[str] = None, kind: Optional[str] = None, top: Optional[int] = None,
+               lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/movers``: the foods that rose and fell most this month. Plan: See the plans."""
-        return self._get("/v1/analysis/movers", country=country, region=region, group=group, month=month, rank=rank,
-                         kind=kind, top=top, lang=lang)
+        return self._get("/v1/analysis/movers", country=country, group=group, month=month, rank=rank, kind=kind,
+                         top=top, lang=lang)
 
-    def anomalies(self, country: Optional[str] = None, *, region: Optional[str] = None, group: Optional[str] = None,
-                  month: Optional[str] = None, side: Optional[str] = None, min_months: Optional[int] = None,
-                  kind: Optional[str] = None, lang: Optional[str] = None, limit: Optional[int] = None,
-                  cursor: Optional[str] = None) -> R:
+    def anomalies(self, country: Optional[str] = None, *, group: Optional[str] = None, month: Optional[str] = None,
+                  side: Optional[str] = None, min_months: Optional[int] = None, kind: Optional[str] = None,
+                  lang: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/analysis/anomalies``: prices outside their usual range. Plan: See the plans."""
-        return self._get("/v1/analysis/anomalies", country=country, region=region, group=group, month=month,
-                         side=side, min_months=min_months, kind=kind, lang=lang, limit=limit, cursor=cursor)
+        return self._get("/v1/analysis/anomalies", country=country, group=group, month=month, side=side,
+                         min_months=min_months, kind=kind, lang=lang, limit=limit, cursor=cursor)
 
     def brand_premium(self, brand: str, country: str, *, grocer: Optional[str] = None, month: Optional[str] = None,
                       from_month: Optional[str] = None, to_month: Optional[str] = None,
@@ -677,11 +682,10 @@ class Analysis(_Resource[R]):
                          years=years, kind=kind, lang=lang)
 
     def market_size(self, city: str, *, month: Optional[str] = None, chains: Optional[int] = None,
-                    currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+                    lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/market-size/{city}``: outlets, chains and spending in a city. Plan: See the
         plans."""
-        return self._get("/v1/analysis/market-size/{city}", city=city, month=month, chains=chains, currency=currency,
-                         lang=lang)
+        return self._get("/v1/analysis/market-size/{city}", city=city, month=month, chains=chains, lang=lang)
 
     def compare(self, item: str, countries: Union[str, Sequence[str]], *, month: Optional[str] = None,
                 kind: Optional[Union[str, Sequence[str]]] = None, lang: Optional[str] = None) -> R:
@@ -702,13 +706,10 @@ class Analysis(_Resource[R]):
         return self._get("/v1/analysis/volatility/{item}", item=item, country=country, region=region, kind=kind,
                          years=years, lang=lang)
 
-    def delivery_premium(self, place: str, *, platform: Optional[str] = None, cuisine: Optional[str] = None,
-                         order: Optional[float] = None, km: Optional[float] = None, month: Optional[str] = None,
-                         currency: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def delivery_premium(self, place: str, *, order: Optional[float] = None, lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/delivery-premium/{place}``: what delivery adds to a meal. Plan: See the
         plans."""
-        return self._get("/v1/analysis/delivery-premium/{place}", place=place, platform=platform, cuisine=cuisine,
-                         order=order, km=km, month=month, currency=currency, lang=lang)
+        return self._get("/v1/analysis/delivery-premium/{place}", place=place, order=order, lang=lang)
 
     def chain_growth(self, country: str, *, region: Optional[str] = None, type: Optional[str] = None,  # noqa: A002
                      months: Optional[int] = None, min_outlets: Optional[int] = None, month: Optional[str] = None,
@@ -721,13 +722,12 @@ class Analysis(_Resource[R]):
                          cursor=cursor)
 
     def cheapest(self, item: str, place: str, *, seller: Optional[str] = None, max_pack: Optional[float] = None,
-                 promotions: Optional[bool] = None, nearby: Optional[bool] = None, month: Optional[str] = None,
-                 lang: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+                 month: Optional[str] = None, lang: Optional[str] = None, limit: Optional[int] = None,
+                 cursor: Optional[str] = None) -> R:
         """``GET /v1/analysis/cheapest/{item}/{place}``: where an item costs least around a place. Plan: See
         the plans."""
         return self._get("/v1/analysis/cheapest/{item}/{place}", item=item, place=place, seller=seller,
-                         max_pack=max_pack, promotions=promotions, nearby=nearby, month=month, lang=lang, limit=limit,
-                         cursor=cursor)
+                         max_pack=max_pack, month=month, lang=lang, limit=limit, cursor=cursor)
 
     def staples_alert(self, country: str, *, staple: Optional[str] = None, by: Optional[str] = None,
                       min_level: Optional[str] = None, kind: Optional[str] = None, month: Optional[str] = None,
@@ -737,26 +737,26 @@ class Analysis(_Resource[R]):
         return self._get("/v1/analysis/staples-alert/{country}", country=country, staple=staple, by=by,
                          min_level=min_level, kind=kind, month=month, lang=lang)
 
-    def work_minutes(self, item: str, country: str, *, region: Optional[str] = None, compare: Optional[str] = None,
-                     month: Optional[str] = None, lang: Optional[str] = None) -> R:
+    def work_minutes(self, item: str, country: str, *, compare: Optional[str] = None,
+                     lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/work-minutes/{item}/{country}``: how long one works for an item. Plan: See the
         plans."""
-        return self._get("/v1/analysis/work-minutes/{item}/{country}", item=item, country=country, region=region,
-                         compare=compare, month=month, lang=lang)
+        return self._get("/v1/analysis/work-minutes/{item}/{country}", item=item, country=country, compare=compare,
+                         lang=lang)
 
     def regional_gap(self, country: str, *, basket: Optional[str] = None, group: Optional[str] = None,
-                     month: Optional[str] = None, min_priced: Optional[float] = None, currency: Optional[str] = None,
+                     month: Optional[str] = None, min_priced: Optional[float] = None,
                      lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/regional-gap/{country}``: the dearest and cheapest regions. Plan: See the
         plans."""
         return self._get("/v1/analysis/regional-gap/{country}", country=country, basket=basket, group=group,
-                         month=month, min_priced=min_priced, currency=currency, lang=lang)
+                         month=month, min_priced=min_priced, lang=lang)
 
     def basket_compare(self, cities: Union[str, Sequence[str]], *, basket: Optional[str] = None,
-                       month: Optional[str] = None, rank: Optional[str] = None, min_priced: Optional[float] = None,
+                       rank: Optional[str] = None, min_priced: Optional[float] = None,
                        lang: Optional[str] = None) -> R:
         """``GET /v1/analysis/basket-compare``: one basket across cities. Plan: See the plans."""
-        return self._get("/v1/analysis/basket-compare", cities=cities, basket=basket, month=month, rank=rank,
+        return self._get("/v1/analysis/basket-compare", cities=cities, basket=basket, rank=rank,
                          min_priced=min_priced, lang=lang)
 
     def price_drivers(self, item: str, country: str, *, months: Optional[int] = None, kind: Optional[str] = None,
@@ -770,12 +770,12 @@ class Analysis(_Resource[R]):
 class Places(_Resource[R]):
     """Countries, regions and cities."""
 
-    def countries(self, *, kind: Optional[str] = None, continent: Optional[str] = None, grade: Optional[str] = None,
-                  held: Optional[bool] = None, q: Optional[str] = None, lang: Optional[str] = None,
-                  sort: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def countries(self, *, kind: Optional[str] = None, continent: Optional[str] = None, held: Optional[bool] = None,
+                  q: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+                  limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/countries``: every country, and how much is held for it. Plan: Free."""
-        return self._get("/v1/countries", kind=kind, continent=continent, grade=grade, held=held, q=q, lang=lang,
-                         sort=sort, limit=limit, cursor=cursor)
+        return self._get("/v1/countries", kind=kind, continent=continent, held=held, q=q, lang=lang, sort=sort,
+                         limit=limit, cursor=cursor)
 
     def country(self, country: str, *, lang: Optional[str] = None) -> R:
         """``GET /v1/countries/{country}``: one country. Plan: Free."""
@@ -793,23 +793,21 @@ class Places(_Resource[R]):
         return self._get("/v1/regions/{region}", region=region, lang=lang)
 
     def cities(self, country: Optional[str] = None, *, region: Optional[str] = None,
-               min_population: Optional[int] = None, priced: Optional[bool] = None, kind: Optional[str] = None,
-               near: Optional[str] = None, radius_km: Optional[float] = None, q: Optional[str] = None,
-               lang: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None,
-               cursor: Optional[str] = None) -> R:
+               min_population: Optional[int] = None, near: Optional[str] = None, radius_km: Optional[float] = None,
+               q: Optional[str] = None, lang: Optional[str] = None, sort: Optional[str] = None,
+               limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/cities``: cities by country, size or distance. Plan: Free."""
-        return self._get("/v1/cities", country=country, region=region, min_population=min_population, priced=priced,
-                         kind=kind, near=near, radius_km=radius_km, q=q, lang=lang, sort=sort, limit=limit,
-                         cursor=cursor)
+        return self._get("/v1/cities", country=country, region=region, min_population=min_population, near=near,
+                         radius_km=radius_km, q=q, lang=lang, sort=sort, limit=limit, cursor=cursor)
 
 
 class Reference(_Resource[R]):
     """Currencies, units and languages."""
 
-    def currencies(self, *, country: Optional[str] = None, active: Optional[bool] = None, q: Optional[str] = None,
-                   lang: Optional[str] = None, limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def currencies(self, *, country: Optional[str] = None, q: Optional[str] = None, lang: Optional[str] = None,
+                   limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
         """``GET /v1/currencies``: currencies with their newest rate. Plan: Free."""
-        return self._get("/v1/currencies", country=country, active=active, q=q, lang=lang, limit=limit, cursor=cursor)
+        return self._get("/v1/currencies", country=country, q=q, lang=lang, limit=limit, cursor=cursor)
 
     def fx(self, currency: str, month: str, *, to: Optional[str] = None) -> R:
         """``GET /v1/fx/{currency}/{month}``: a currency's rate in a month. Plan: Free."""
@@ -845,10 +843,19 @@ class Coverage(_Resource[R]):
                          carry=carry, min_places=min_places, min_countries=min_countries, lang=lang, limit=limit,
                          cursor=cursor)
 
-    def status(self, *, kind: Optional[str] = None, country: Optional[str] = None, state: Optional[str] = None,
-               limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+    def status(self) -> R:
         """``GET /v1/status``: how fresh each part of the record is. Plan: Free."""
-        return self._get("/v1/status", kind=kind, country=country, state=state, limit=limit, cursor=cursor)
+        return self._get("/v1/status")
+
+
+class Search(_Resource[R]):
+    """Everything that has a name."""
+
+    def find(self, q: str, *, country: Optional[str] = None, types: Optional[Union[str, Sequence[str]]] = None,
+             limit: Optional[int] = None, cursor: Optional[str] = None) -> R:
+        """``GET /v1/search``: foods, products, shops, markets, restaurants and dishes by name, misspelt or
+        not. Plan: Free."""
+        return self._get("/v1/search", q=q, country=country, types=types, limit=limit, cursor=cursor)
 
 
 class Faq(_Resource[R]):
@@ -867,9 +874,9 @@ class Faq(_Resource[R]):
 class Account(_Resource[R]):
     """Your key."""
 
-    def usage(self, *, days: Optional[int] = None) -> R:
+    def usage(self) -> R:
         """``GET /v1/usage``: the plan, the calls used and left. Never counted. Plan: Free."""
-        return self._get("/v1/usage", days=days)
+        return self._get("/v1/usage")
 
     def alerts(self, *, state: Optional[str] = None, item: Optional[str] = None, country: Optional[str] = None,
                limit: Optional[int] = None, cursor: Optional[str] = None) -> R:

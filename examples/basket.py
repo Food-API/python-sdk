@@ -16,7 +16,8 @@ with Client() as food:
     basket = found["basket"]
     print(f"{basket['name']}, {basket['days']} days for {basket['people']}, {found['month']}")
     for c in found["countries"]:
-        print(f"\n{c['name']}: {c['total']['local']:.2f} {c['currency']}, {c['total']['usd']:.2f} US dollars")
+        usd = c["total"]["usd"]
+        print(f"\n{c['name']}: {c['total']['local']:.2f} {c['currency']}" + (f", {usd:.2f} US dollars" if usd is not None else ""))
         for line in c["lines"]:
             used = f" (as {line['used']['name']})" if line["stand_in"] else ""
             print(f"  {line['quantity']:>6} {line['unit']:<6} {line['food']['name']}{used}: {line['cost']:.2f}")

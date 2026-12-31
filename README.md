@@ -19,7 +19,7 @@ for row in food.prices.food_countries("rice").items(max=10):
 - [Install](#install)
 - [Quick start](#quick-start)
 - [What the free key opens](#what-the-free-key-opens)
-- [Recipes](#recipes): [prices in a country](#prices-in-a-country) · [a price month by month](#a-price-month-by-month) · [one item in every region](#one-item-in-every-region) · [food inflation](#food-inflation) · [markets](#markets) · [a product at each grocer](#a-product-at-each-grocer) · [a basket of food](#a-basket-of-food) · [nutrition](#nutrition) · [swaps and leftovers](#swaps-and-leftovers) · [chains](#chains) · [where a price is going](#where-a-price-is-going) · [pandas](#prices-into-pandas)
+- [Recipes](#recipes): [find anything by name](#find-anything-by-name) · [prices in a country](#prices-in-a-country) · [a price month by month](#a-price-month-by-month) · [one item in every region](#one-item-in-every-region) · [food inflation](#food-inflation) · [markets](#markets) · [a product at each grocer](#a-product-at-each-grocer) · [a basket of food](#a-basket-of-food) · [nutrition](#nutrition) · [swaps and leftovers](#swaps-and-leftovers) · [the cheapest months](#the-cheapest-months) · [chains](#chains) · [where a price is going](#where-a-price-is-going) · [pandas](#prices-into-pandas)
 - [Every endpoint](#every-endpoint)
 - [Paging](#paging)
 - [Async](#async)
@@ -87,6 +87,15 @@ The calls marked **Free** in [the table below](#every-endpoint), at 1,000 calls 
 A call, a country or a month your plan does not reach raises `UpgradeRequiredError`.
 
 ## Recipes
+
+### Find anything by name
+
+```python
+for found in food.search.find("brocoli", types=["food", "ingredient", "dish"]).items(max=5):
+    print(found["type"], found["id"], found["name"], found["match_type"])
+```
+
+A misspelt name is found too, and `match_type` then says `close`. Take the `id` into any other call.
 
 ### Prices in a country
 
@@ -187,6 +196,15 @@ for r in food.recipes.from_ingredients(["egg", "flour", "milk"]).items(max=5):
 
 The first search for a recipe can take some ten seconds. The client waits up to 90.
 
+### The cheapest months
+
+```python
+for c in food.ingredients.seasons_countries("tomato", countries=["KE", "IN", "FR"]).items():
+    print(c["name"], "cheapest in months", c["cheapest"], "dearest in", c["dearest"], c["strength"])
+```
+
+`strength` says how clear the season is. A country with too little history has its `reason` instead.
+
 ### Chains
 
 ```python
@@ -221,13 +239,13 @@ df[["month", "price.local", "price.usd"]].head(12)
 
 ## Every endpoint
 
-The 110 endpoints here each link to their own page in the documentation, with every parameter. The last column is the smallest plan that opens a call, and for the analysis calls the [plans page](https://foodapi.net/pricing) says it. A country pass opens single countries in full.
+The 114 endpoints here each link to their own page in the documentation, with every parameter. The last column is the smallest plan that opens a call, and for the analysis calls the [plans page](https://foodapi.net/pricing) says it. A country pass opens single countries in full.
 
 ### Prices
 
 | Call | Endpoint | What it gives | Plan |
 |---|---|---|---|
-| `prices.list()` | [`GET /v1/prices`](https://foodapi.net/documentation/prices/search) | Prices in a country, by item, food, region, kind and month | Free |
+| `prices.list()` | [`GET /v1/prices`](https://foodapi.net/documentation/prices/search) | Prices in a country, by item, food, city, kind and month | Free |
 | `prices.latest()` | [`GET /v1/prices/latest`](https://foodapi.net/documentation/prices/latest) | The newest price of each item in a country | Free |
 | `prices.series()` | [`GET /v1/prices/{item}/series`](https://foodapi.net/documentation/prices/series) | One item month by month, as far back as it is held | Free |
 | `prices.countries()` | [`GET /v1/prices/{item}/countries`](https://foodapi.net/documentation/prices/countries) | One item in every country, cheapest first | Free |
@@ -235,6 +253,7 @@ The 110 endpoints here each link to their own page in the documentation, with ev
 | `prices.regions()` | [`GET /v1/prices/{item}/regions`](https://foodapi.net/documentation/prices/regions) | One item in every region of a country | Free |
 | `prices.food()` | [`GET /v1/prices/food/{food}`](https://foodapi.net/documentation/prices/food) | Every form and pack of one food in a country | Free |
 | `prices.food_countries()` | [`GET /v1/prices/food/{food}/countries`](https://foodapi.net/documentation/prices/food-countries) | One food per kilo in every country, whatever its packs | Free |
+| `prices.food_countries_series()` | [`GET /v1/prices/food/{food}/countries/series`](https://foodapi.net/documentation/prices/food-countries-series) | One food per kilo month by month in every country | Free |
 | `prices.per_kg()` | [`GET /v1/prices/per-kg`](https://foodapi.net/documentation/prices/per-kg) | Foods per kilo or litre, so packs of any size compare | Free |
 | `prices.changes()` | [`GET /v1/prices/changes`](https://foodapi.net/documentation/prices/changes) | The biggest moves since the month before | Free |
 | `prices.new()` | [`GET /v1/prices/new`](https://foodapi.net/documentation/prices/new) | Items, places and kinds seen for the first time this month | Free |
@@ -250,6 +269,7 @@ The 110 endpoints here each link to their own page in the documentation, with ev
 | `inflation.history()` | [`GET /v1/inflation/{country}/history`](https://foodapi.net/documentation/inflation/history) | One country month by month, with its index | Free |
 | `inflation.group()` | [`GET /v1/inflation/{country}/groups/{group}`](https://foodapi.net/documentation/inflation/groups) | One food group of a country month by month | Country pass |
 | `inflation.drivers()` | [`GET /v1/inflation/{country}/drivers`](https://foodapi.net/documentation/inflation/drivers) | The foods that push a country up or down | Country pass |
+| `inflation.foods()` | [`GET /v1/inflation/{country}/foods`](https://foodapi.net/documentation/inflation/foods) | The part every food has in a country's figure, month by month | Paid plans |
 | `inflation.compare()` | [`GET /v1/inflation/{country}/compare`](https://foodapi.net/documentation/inflation/compare) | The measured figure beside the official one, month by month | Country pass |
 | `inflation.food_and_fuel()` | [`GET /v1/inflation/{country}/food-and-fuel`](https://foodapi.net/documentation/inflation/food-and-fuel) | Food and fuel prices together | Free |
 | `inflation.regions()` | [`GET /v1/inflation/{country}/regions`](https://foodapi.net/documentation/inflation/regions) | Each region of a country | Country pass |
@@ -273,6 +293,7 @@ The 110 endpoints here each link to their own page in the documentation, with ev
 | `ingredients.get()` | [`GET /v1/ingredients/{id}`](https://foodapi.net/documentation/foods/ingredient) | One ingredient: allergens, uses and the foods it can be | Free |
 | `ingredients.substitutes()` | [`GET /v1/ingredients/{id}/substitutes`](https://foodapi.net/documentation/foods/ingredients-substitutes) | What to use instead, how much of it, and what it costs | Kitchen |
 | `ingredients.seasons()` | [`GET /v1/ingredients/{id}/seasons`](https://foodapi.net/documentation/foods/ingredients-seasons) | The months in which it is cheapest | Free |
+| `ingredients.seasons_countries()` | [`GET /v1/ingredients/{id}/seasons/countries`](https://foodapi.net/documentation/foods/ingredients-seasons-countries) | Its cheapest and dearest months in every country | Free |
 
 ### Products and brands
 
@@ -420,6 +441,12 @@ The 110 endpoints here each link to their own page in the documentation, with ev
 | `coverage.status()` | [`GET /v1/status`](https://foodapi.net/documentation/places/status) | How fresh each part of the record is | Free |
 
 `GET /v1/coverage` needs no key: open [api.foodapi.net/v1/coverage](https://api.foodapi.net/v1/coverage) to see what is held before you choose a plan.
+
+### Search
+
+| Call | Endpoint | What it gives | Plan |
+|---|---|---|---|
+| `search.find()` | [`GET /v1/search`](https://foodapi.net/documentation/places/search) | Foods, products, shops, markets, restaurants and dishes by name, misspelt or not | Free |
 
 ### Questions and answers
 

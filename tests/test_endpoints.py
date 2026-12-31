@@ -15,7 +15,7 @@ import foodapi
 SPEC = {(e["method"], e["path"]): e for e in json.loads((Path(__file__).parent / "endpoints.json").read_text(encoding="utf-8"))}
 RESOURCES = ("prices", "inflation", "foods", "ingredients", "items", "markets", "wholesale", "grocers", "chains",
              "restaurants", "dishes", "delivery", "recipes", "baskets", "analysis", "places", "reference", "coverage",
-             "faq", "account")
+             "search", "faq", "account")
 # The API takes the page size under two names. The client uses the shorter one.
 LEFT_OUT = {"per_page"}
 
