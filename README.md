@@ -552,7 +552,7 @@ Any path can also be asked for directly: `food.get("/v1/foods/{food}/nutrition",
 
 **Are the prices per kilo?** An item is priced as it is sold. `food.prices.food_countries("rice")` gives one food per kilo in every country, and `food.prices.per_kg("BR", group="cereals")` the foods of one country, so that packs of any size compare.
 
-**In which currency?** Local currency and US dollars, side by side. Most price calls also take `currency="EUR"` or another code.
+**In which currency?** Local currency and US dollars, side by side. The dollar price is `None` for a month without a usable rate, and so is the dollar total of a basket that holds such a price. Most price calls also take `currency="EUR"` or another code.
 
 **How far back do prices go?** It differs by country and item: some series reach back to 2000. `food.places.countries()` says the first month for each country and kind of price.
 
